@@ -41,7 +41,7 @@
     .status-bar .warn { color: var(--warn); }
 
     .compass-box {
-      position: relative; width: 210px; height: 210px; margin: 0 auto 8px;
+      position: relative; width: 200px; height: 200px; margin: 0 auto 8px;
       border-radius: 50%; background: var(--card); border: 3px solid #334155;
       display: flex; align-items: center; justify-content: center;
     }
@@ -51,13 +51,13 @@
       letter-spacing: 1px;
     }
     #windArrow {
-      width: 6px; height: 110px; background: linear-gradient(to bottom, #ef4444 45%, transparent 45%);
+      width: 6px; height: 106px; background: linear-gradient(to bottom, #ef4444 45%, transparent 45%);
       position: absolute; transform-origin: center center; transition: transform 0.15s ease-out;
     }
     #windArrow::after {
       content: "";
       position: absolute;
-      top: 44px;
+      top: 42px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
@@ -73,26 +73,28 @@
       text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;
     }
 
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .res-card {
+      background: var(--card); padding: 14px 12px; border-radius: 12px; text-align: center;
+      border: 1px solid #334155;
+    }
+    .res-card.full { grid-column: span 2; background: #064e3b; border-color: var(--accent); }
+    .res-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .res-card.full .res-label { color: #a7f3d0; }
+    .res-value { font-size: 1.65rem; font-weight: 800; line-height: 1.2; }
+    .res-sub { font-size: 0.82rem; color: var(--muted); margin-top: 5px; line-height: 1.35; }
+    .res-gust { font-size: 0.82rem; color: var(--warn); font-weight: 600; margin-top: 3px; }
+    .res-card.full .res-sub { color: #d1fae5; }
+    .res-card.full .res-gust { color: #fde68a; }
+
     .input-card {
       background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 14px;
     }
     .input-group { margin-bottom: 12px; }
     .input-group:last-child { margin-bottom: 0; }
-    label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; color: var(--muted); }
-    label span { color: var(--text); font-weight: 700; font-size: 1rem; }
+    label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; color: var(--muted); }
+    label span { color: var(--text); font-weight: 700; font-size: 0.95rem; }
     input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
-
-    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .res-card {
-      background: var(--card); padding: 14px; border-radius: 12px; text-align: center;
-      border: 1px solid #334155;
-    }
-    .res-card.full { grid-column: span 2; background: #064e3b; border-color: var(--accent); }
-    .res-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-    .res-card.full .res-label { color: #a7f3d0; }
-    .res-value { font-size: 1.7rem; font-weight: 800; }
-    .res-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-    .res-card.full .res-sub { color: #d1fae5; }
   </style>
 </head>
 <body>
@@ -120,16 +122,19 @@
     <div class="res-card">
       <div class="res-label">Speelt Als</div>
       <div class="res-value" id="playsLikeVal">140 m</div>
+      <div class="res-gust" id="playsLikeGust"></div>
       <div class="res-sub" id="headwindSub">Geen tegen-/meewind</div>
     </div>
     <div class="res-card">
       <div class="res-label">Club Advies</div>
       <div class="res-value" id="clubAdviceVal">Zelfde club</div>
-      <div class="res-sub" id="clubDiffSub">0 m door wind</div>
+      <div class="res-gust" id="clubAdviceGust"></div>
+      <div class="res-sub" id="clubDiffSub">0 m totaalverschil</div>
     </div>
     <div class="res-card full">
       <div class="res-label">Mikpunt (Zijwind)</div>
       <div class="res-value" id="aimAdviceVal">Recht op de vlag</div>
+      <div class="res-gust" id="aimAdviceGust"></div>
       <div class="res-sub" id="crosswindSub">Geen zijwind</div>
     </div>
   </div>
@@ -144,12 +149,20 @@
       <input type="range" id="inHeading" min="0" max="359" step="1" value="0">
     </div>
     <div class="input-group">
-      <label for="inWindSpeed">Windsnelheid <span id="lblWindSpeed">20 km/u</span></label>
+      <label for="inWindSpeed">Windsnelheid (gemiddeld) <span id="lblWindSpeed">20 km/u</span></label>
       <input type="range" id="inWindSpeed" min="0" max="80" step="1" value="20">
+    </div>
+    <div class="input-group">
+      <label for="inWindGust">Windstoten (vlagen tot) <span id="lblWindGust">28 km/u</span></label>
+      <input type="range" id="inWindGust" min="0" max="110" step="1" value="28">
     </div>
     <div class="input-group">
       <label for="inWindDir">Wind komt uit richting <span id="lblWindDir">0&deg; (N)</span></label>
       <input type="range" id="inWindDir" min="0" max="359" step="1" value="0">
+    </div>
+    <div class="input-group">
+      <label for="inTemp">Temperatuur <span id="lblTemp">20&deg;C</span></label>
+      <input type="range" id="inTemp" min="-5" max="40" step="1" value="20">
     </div>
   </div>
 
@@ -174,7 +187,7 @@
     el.classList.toggle('warn', warn);
   }
 
-  // 1. Live weer ophalen via GPS & Open-Meteo
+  // 1. Live weer ophalen via GPS & Open-Meteo (inclusief windstoten en temperatuur)
   function fetchLocalWeather() {
     const btn = $('btnWeather');
     if (!navigator.geolocation) {
@@ -189,17 +202,22 @@
       async (pos) => {
         try {
           const { latitude, longitude } = pos.coords;
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh`;
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh`;
           const res = await fetch(url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
 
           const speed = Math.round(data.current.wind_speed_10m);
+          const gust = Math.max(speed, Math.round(data.current.wind_gusts_10m));
           const dir = Math.round(norm360(data.current.wind_direction_10m));
+          const temp = Math.round(data.current.temperature_2m);
 
           $('inWindSpeed').value = Math.min(80, Math.max(0, speed));
+          $('inWindGust').value = Math.min(110, Math.max(0, gust));
           $('inWindDir').value = dir;
-          setStatus('weatherStatus', `Weer: Live (${speed} km/u ${degToCompass(dir)})`);
+          $('inTemp').value = Math.min(40, Math.max(-5, temp));
+
+          setStatus('weatherStatus', `Weer: ${temp}${DEG}C, ${speed}-${gust} km/u ${degToCompass(dir)}`);
           calculate();
         } catch (err) {
           setStatus('weatherStatus', 'Weer: Ophaalfout', true);
@@ -303,17 +321,34 @@
     }
   }
 
-  // 3. Ballistische golf-berekening
+  // 3. Ballistische golf-berekening met windstoten en temperatuur
+  function formatClubAdv(diffMeters) {
+    const clubStep = 10.5;
+    const rounded = Math.round((diffMeters / clubStep) * 2) / 2;
+    if (rounded >= 0.5) return `+${fmt1.format(rounded)} Club`;
+    if (rounded <= -0.5) return `${fmt1.format(rounded)} Club`;
+    return 'Zelfde club';
+  }
+
   function calculate() {
     const D = Number($('inDist').value);
     const heading = Number($('inHeading').value);
     const V = Number($('inWindSpeed').value);
+    const Vgust = Math.max(V, Number($('inWindGust').value));
     const windFrom = Number($('inWindDir').value);
+    const temp = Number($('inTemp').value);
+
+    // Houd gust-slider gesynchroniseerd als V hoger wordt gezet
+    if (Number($('inWindGust').value) < V) {
+      $('inWindGust').value = V;
+    }
 
     $('lblDist').textContent = `${D} m`;
     $('lblHeading').textContent = `${heading}${DEG} (${degToCompass(heading)})`;
     $('lblWindSpeed').textContent = `${V} km/u`;
+    $('lblWindGust').textContent = `${Vgust} km/u`;
     $('lblWindDir').textContent = `${windFrom}${DEG} (${degToCompass(windFrom)})`;
+    $('lblTemp').textContent = `${temp}${DEG}C`;
 
     const signedDelta = ((windFrom - heading + 540) % 360) - 180;
     const deltaRad = signedDelta * (Math.PI / 180);
@@ -324,58 +359,85 @@
     $('windArrow').style.transform = `rotate(${currentArrowDeg}deg)`;
 
     const absDelta = Math.abs(signedDelta);
-    const windLabel = V === 0
+    const windLabel = V === 0 && Vgust === 0
       ? 'Windstil'
       : absDelta <= 20 ? 'Tegenwind'
       : absDelta >= 160 ? 'Meewind'
       : signedDelta > 0 ? 'Van rechts' : 'Van links';
     $('relAngleInfo').textContent = `Relatieve windhoek: ${Math.round(signedDelta)}${DEG} (${windLabel})`;
 
+    // Temperatuurcorrectie: +0.25% afstand nodig per graad onder 20°C
+    const tempFactor = (20 - temp) * 0.0025;
+    const tempDiffMeters = Math.round(D * tempFactor);
+
+    // Basiswind vs. Windstoten
     const headwind = V * Math.cos(deltaRad);
     const crosswind = V * Math.sin(deltaRad);
+    const gustHeadwind = Vgust * Math.cos(deltaRad);
+    const gustCrosswind = Vgust * Math.sin(deltaRad);
 
-    const distFactor = headwind >= 0 ? headwind * 0.006 : headwind * 0.003;
-    const playsLike = Math.round(D * (1 + distFactor));
+    const windFactor = headwind >= 0 ? headwind * 0.006 : headwind * 0.003;
+    const gustWindFactor = gustHeadwind >= 0 ? gustHeadwind * 0.006 : gustHeadwind * 0.003;
+
+    const playsLike = Math.round(D * (1 + windFactor + tempFactor));
+    const playsLikeGust = Math.round(D * (1 + gustWindFactor + tempFactor));
     const diffMeters = playsLike - D;
+    const gustDiffMeters = playsLikeGust - D;
 
-    const clubStep = 10.5;
-    const roundedClubs = Math.round((diffMeters / clubStep) * 2) / 2;
+    const clubText = formatClubAdv(diffMeters);
+    const gustClubText = formatClubAdv(gustDiffMeters);
 
-    let clubText = 'Zelfde club';
-    if (roundedClubs >= 0.5) clubText = `+${fmt1.format(roundedClubs)} Club`;
-    if (roundedClubs <= -0.5) clubText = `${fmt1.format(roundedClubs)} Club`;
-
+    // Zijwind afwijking (basis & vlaag)
     const rawAimOffset = D * Math.abs(crosswind) * 0.0035;
+    const gustAimOffset = D * Math.abs(gustCrosswind) * 0.0035;
     const isStraightWind = absDelta <= 8 || absDelta >= 172;
+    const side = crosswind >= 0 ? 'RECHTS' : 'LINKS';
 
     let aimText = 'Recht op de vlag';
     if (!isStraightWind && rawAimOffset >= 1.5) {
-      const side = crosswind > 0 ? 'RECHTS' : 'LINKS';
       aimText = `Mik ${fmt1.format(rawAimOffset)}m ${side}`;
     }
 
+    // UI bijwerken: Speelt Als + Vlaag
     $('playsLikeVal').textContent = `${playsLike} m`;
-    $('headwindSub').textContent = Math.abs(headwind) < 1
+    const hasSignificantGustDist = Vgust > V + 2 && Math.abs(playsLikeGust - playsLike) >= 2;
+    $('playsLikeGust').textContent = hasSignificantGustDist ? `Bij vlaag: ${playsLikeGust} m` : '';
+
+    const windDesc = Math.abs(headwind) < 1
       ? 'Geen tegen-/meewind'
       : headwind > 0
-        ? `${Math.round(headwind)} km/u tegenwind`
-        : `${Math.round(Math.abs(headwind))} km/u meewind`;
+        ? `${Math.round(headwind)} km/u tegen`
+        : `${Math.round(Math.abs(headwind))} km/u mee`;
+    const tempDesc = tempDiffMeters === 0
+      ? ''
+      : ` | Temp: ${tempDiffMeters > 0 ? '+' : ''}${tempDiffMeters} m`;
+    $('headwindSub').textContent = `${windDesc}${tempDesc}`;
 
+    // UI bijwerken: Club Advies + Vlaag
     $('clubAdviceVal').textContent = clubText;
-    $('clubDiffSub').textContent = `${diffMeters >= 0 ? '+' : ''}${diffMeters} m door wind`;
+    $('clubAdviceGust').textContent = (hasSignificantGustDist && gustClubText !== clubText)
+      ? `Vlaag: ${gustClubText}`
+      : '';
+    $('clubDiffSub').textContent = `${diffMeters >= 0 ? '+' : ''}${diffMeters} m totaalverschil`;
 
+    // UI bijwerken: Mikpunt + Vlaag
     $('aimAdviceVal').textContent = aimText;
-    $('crosswindSub').textContent = Math.abs(crosswind) < 1
+    const hasSignificantGustAim = !isStraightWind && Vgust > V + 2 && (gustAimOffset - rawAimOffset) >= 1.0 && gustAimOffset >= 2.0;
+    $('aimAdviceGust').textContent = hasSignificantGustAim
+      ? `Bij vlaag: tot ${fmt1.format(gustAimOffset)}m ${side.toLowerCase()}`
+      : '';
+
+    $('crosswindSub').textContent = Math.abs(crosswind) < 1 && Math.abs(gustCrosswind) < 2
       ? 'Geen zijwind'
-      : crosswind > 0
-        ? `${Math.round(crosswind)} km/u van rechts`
-        : `${Math.round(Math.abs(crosswind))} km/u van links`;
+      : crosswind >= 0
+        ? `${Math.round(crosswind)} km/u van rechts (vlagen ${Math.round(gustCrosswind)})`
+        : `${Math.round(Math.abs(crosswind))} km/u van links (vlagen ${Math.round(Math.abs(gustCrosswind))})`;
   }
 
   $('btnWeather').addEventListener('click', fetchLocalWeather);
   $('btnCompass').addEventListener('click', toggleCompass);
 
-  ['inDist', 'inWindSpeed', 'inWindDir'].forEach((id) => {
+  ['inDist', 'inWindSpeed', 'inWindGust', 'inWindDir', 'inTemp'].forEach((id) => {
     $(id).addEventListener('input', calculate);
   });
 
